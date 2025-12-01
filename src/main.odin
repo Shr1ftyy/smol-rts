@@ -26,25 +26,43 @@ main :: proc()
     tile0Location: cstring = "resources/textures/iso_city/PNG/cityTiles_000.png"
     tile1Location: cstring = "resources/textures/iso_city/PNG/cityTiles_001.png"
     tile2Location: cstring = "resources/textures/iso_city/PNG/cityTiles_002.png"
+    tile3Location: cstring = "resources/textures/tree.png"
+    cloudLocation: cstring = "resources/textures/cloud.png"
 
     gameFont := rl.LoadFont(fontLocation)
 
     tile0 := rl.LoadTexture(tile0Location)
     tile1 := rl.LoadTexture(tile1Location)
     tile2 := rl.LoadTexture(tile2Location)
+    tile3 := rl.LoadTexture(tile3Location)
+    cloud := rl.LoadTexture(cloudLocation)
 
     hitBoxDims := rl.Vector2{tileDims.x, f32(tile0.height) * (f32(tileDims.x) / f32(tile0.width))}
     spriteCenter := rl.Vector2{f32(hitBoxDims.x)/2, f32(hitBoxDims.y) - f32(tileDims.x)/4}
 
-    s0 := Structure_new(rl.Vector2{0, 0}, rl.Vector2{f32(tile0.width), f32(tile0.height)}, hitBoxDims, hitBoxDims, {0, 0}, tile0, spriteCenter)
-    s1 := Structure_new(rl.Vector2{0, 0}, rl.Vector2{f32(tile0.width), f32(tile0.height)}, hitBoxDims, hitBoxDims, {0, 0}, tile1, spriteCenter)
-    s2 := Structure_new(rl.Vector2{0, 0}, rl.Vector2{f32(tile0.width), f32(tile0.height)}, hitBoxDims, hitBoxDims, {0, 0}, tile2, spriteCenter)
+    treeHitBoxDims := rl.Vector2{tileDims.x, f32(tile3.height) * (f32(tileDims.x) / f32(tile3.width))}
+    treeCenter := rl.Vector2{f32(treeHitBoxDims.x)/2, f32(treeHitBoxDims.y) - f32(tileDims.x)/4}
+
+    cloudHitBoxDims := rl.Vector2{tileDims.x, f32(cloud.height) * (f32(tileDims.x) / f32(cloud.width))}
+    cloudCenter := rl.Vector2{f32(treeHitBoxDims.x)/2, f32(treeHitBoxDims.y)/2}
+
+
+    s0 := Structure_new(rl.Vector2{0, 0}, rl.Vector2{f32(tile0.width), f32(tile0.height)}, hitBoxDims, hitBoxDims, {0, 0}, {0, 0}, tile0, spriteCenter)
+    s1 := Structure_new(rl.Vector2{0, 0}, rl.Vector2{f32(tile0.width), f32(tile0.height)}, hitBoxDims, hitBoxDims, {0, 0}, {0, 0}, tile1, spriteCenter)
+    s2 := Structure_new(rl.Vector2{0, 0}, rl.Vector2{f32(tile0.width), f32(tile0.height)}, hitBoxDims, hitBoxDims, {0, 0}, {0, 0}, tile2, spriteCenter)
+    s3 := Structure_new(rl.Vector2{0, 0}, rl.Vector2{f32(tile3.width), f32(tile3.height)}, treeHitBoxDims, treeHitBoxDims, {0, 0}, {0, 0}, tile3, treeCenter)
+
+    // t0 := Terrain_new(rl.Vector2{0, 0}, rl.Vector2{32, 16}, rl.Vector2{32, 16}, rl.Vector2{32, 16}, {1,1}, {0,0}, cloud, cloudCenter)
 
     structures := make([dynamic]Structure)
+    terrainTiles := make([dynamic]Terrain)
 
     append(&structures, s0)
     append(&structures, s1)
     append(&structures, s2)
+    append(&structures, s3)
+
+    // append(&terrainTiles, t0)
 
     sWidth := rl.GetScreenWidth()
     sHeight := rl.GetScreenHeight()
@@ -70,8 +88,9 @@ main :: proc()
         camera,
         groundDims,
         tileDims,
-        3,
-        structures
+        4,
+        structures,
+        terrainTiles
     )
 
     rl.SetTargetFPS(120)

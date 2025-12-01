@@ -16,6 +16,7 @@ Entity :: struct
     textureDims: rl.Vector2,
     hitboxDims: rl.Vector2,
     outputDims: rl.Vector2,
+    tileDims: rl.Vector2,
     position: rl.Vector2,
     type: EntityType,
     destroyed: bool,
@@ -32,10 +33,10 @@ EntityId_getID :: proc() -> EntityId
     return id
 }
 
-Entity_new :: proc(_src: rl.Vector2, _textureDims: rl.Vector2, _hitboxDims: rl.Vector2, _outputDims: rl.Vector2, _origin: rl.Vector2, _entityType: EntityType) -> Entity
+Entity_new :: proc(_src: rl.Vector2, _textureDims: rl.Vector2, _hitboxDims: rl.Vector2, _outputDims: rl.Vector2, _tileDims: rl.Vector2, _origin: rl.Vector2, _entityType: EntityType) -> Entity
 {
     _newId := EntityId_getID()
-    e := Entity{_newId, _src, _textureDims, _hitboxDims, _outputDims, _origin, _entityType, false}
+    e := Entity{_newId, _src, _textureDims, _hitboxDims, _outputDims, _tileDims, _origin, _entityType, false}
 
     return e
 }
