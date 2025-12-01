@@ -30,7 +30,8 @@ Manager :: struct
     numBuildings: i32,
     buildings: [dynamic]Structure,
     numPlacedBuildings: i32,
-    placedBuildings: [dynamic]Structure
+    placedBuildings: [dynamic]Structure,
+    terrainTiles: [dynamic]Terrain
 };
 
 Manager_new :: proc 
@@ -44,7 +45,8 @@ Manager_new :: proc
     _groundDims: rl.Rectangle,
     _tileDims: rl.Vector2,
     _numBuildings: i32,
-    _buildings: [dynamic]Structure
+    _buildings: [dynamic]Structure,
+    _terrainTiles: [dynamic]Terrain
 ) -> Manager
 {
 
@@ -69,7 +71,19 @@ Manager_new :: proc
 	    _numBuildings,
         _buildings,
         0,
-        make([dynamic]Structure)
+        make([dynamic]Structure),
+        _terrainTiles
+    }
+
+    for i: i32 = -10; i < 11; i += 1
+    {
+        for j: i32 = -20; j < 21; j += 1
+        {
+            tileOG := rl.Vector2{f32(i), f32(j)};
+            tileOG.x *= 32
+            tileOG.y *= 16
+            tileOG = world_to_iso_transform(tileOG, rl.Vector2{32, 32}) 
+        }
     }
 
     return manager
@@ -118,7 +132,14 @@ Manager_update :: proc
 
     _manager^.camera.zoom += rl.GetMouseWheelMove() * 0.2
 
-    _manager^.currentBuilding = abs(_manager^.currentBuilding + i32(rl.GetMouseWheelMove() * 1)) % (_manager^.numBuildings)
+    if _manager^.numBuildings > 0 {
+        if rl.IsKeyPressed(rl.KeyboardKey.ONE) {
+            _manager^.currentBuilding = (_manager^.currentBuilding + 1) % _manager^.numBuildings
+        }
+        if rl.IsKeyPressed(rl.KeyboardKey.TWO) {
+            _manager^.currentBuilding = (_manager^.currentBuilding - 1 + _manager^.numBuildings) % _manager^.numBuildings
+        }
+    }
 
 	sWidth := rl.GetScreenWidth()
 	sHeight := rl.GetScreenHeight()
@@ -183,7 +204,7 @@ Manager_draw :: proc
     worldPosOG := rl.GetScreenToWorld2D(mousePos, _manager^.camera)
     worldPos := worldPosOG
     worldPos.x = worldPos.x < 0 ? (f32((i32(worldPos.x) / i32(_manager^.tileDims.x))) * _manager^.tileDims.x) - _manager^.tileDims.x/2 : (f32((i32(worldPos.x) / i32(_manager^.tileDims.x))) * _manager^.tileDims.x) + _manager^.tileDims.x/2
-    worldPos.y = worldPos.x < 0 ? f32(math.round_f32(f32(i32(worldPos.y) / i32(_manager^.tileDims.y/2)))) * _manager^.tileDims.y/2 : f32(math.round_f32(f32(i32(worldPos.y) / i32(_manager^.tileDims.y/2)))) * _manager^.tileDims.y/2 + _manager^.tileDims.y/2
+    worldPos.y = f32(math.round_f32(f32(i32(worldPos.y) / i32(_manager^.tileDims.y/2)))) * _manager^.tileDims.y/2
 
     selectRect := rl.Rectangle{worldPos.x - _manager^.tileDims.x/2, worldPos.y - _manager^.tileDims.y/4, _manager^.tileDims.x, _manager^.tileDims.y/2}
 
@@ -239,5 +260,6 @@ Manager_draw :: proc
 
     }
     Structure_draw(&_manager^.buildings[_manager^.currentBuilding], _manager)
+
     // rl.DrawRectangleLinesEx(selectRect, 1.0, rl.RED)
 }

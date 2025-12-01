@@ -12,9 +12,9 @@ Structure :: struct
 }
 
 
-Structure_new :: proc(_src: rl.Vector2, _textureDims: rl.Vector2, _hitboxDims: rl.Vector2, _outputDims: rl.Vector2, _origin: rl.Vector2, _sprite: rl.Texture2D, _spriteCenter: rl.Vector2) -> Structure
+Structure_new :: proc(_src: rl.Vector2, _textureDims: rl.Vector2, _hitboxDims: rl.Vector2, _outputDims: rl.Vector2, _tileDims: rl.Vector2, _origin: rl.Vector2, _sprite: rl.Texture2D, _spriteCenter: rl.Vector2) -> Structure
 {
-    e := Entity_new(_src, _textureDims, _hitboxDims, _outputDims, _origin, EntityType.STRUCTURE)
+    e := Entity_new(_src, _textureDims, _hitboxDims, _outputDims, _tileDims, _origin, EntityType.STRUCTURE)
     s := Structure{e, _sprite, _spriteCenter, false}
 
     return s

@@ -1,7 +1,7 @@
 package main
 
 import math "core:math"
-import intrinsics "core:intrinsics"
+import intrinsics "base:intrinsics"
 import rl "vendor:raylib"
 
 cross_3d :: proc(a, b: $T/[3]$E) -> T
@@ -66,8 +66,8 @@ where intrinsics.type_is_numeric(E)
 
 sort_sprites :: proc (elems: ^[dynamic]Structure, count: i32) {
     if(count > 1){
-        for i in 0..count - 2 {
-            for j in 0..count - 2 - i {
+        for i in 0..=count - 2 {
+            for j in 0..=count - 2 - i {
                 if elems^[j].position.y > elems^[j+1].position.y {
                     temp := elems^[j+1]
                     temp2 := elems^[j]
